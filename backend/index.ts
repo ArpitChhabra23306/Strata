@@ -4,6 +4,7 @@ import { tavily } from '@tavily/core';
 import OpenAI from "openai";
 import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt";
 import { prisma } from "./db";
+import { middleware } from "./middleware";
 
 dotenv.config();
 
@@ -16,11 +17,11 @@ app.use(express.json());
 
 
 //past convos get
-app.get("/conversations", async(req, res) =>{
+app.get("/conversations", middleware, async(req, res) =>{
 
 })
 
-app.get("/conversation/:conversationId", async(req, res) =>{
+app.get("/conversation/:conversationId", middleware, async(req, res) =>{
     
 })
 
@@ -29,7 +30,7 @@ app.get("/conversation/:conversationId", async(req, res) =>{
 // LLM Routes
 
 //initial query
-app.post("/strata_ask", async (req, res) => {
+app.post("/strata_ask", middleware, async (req, res) => {
     // step 1 - get the query from the user
     const query = req.body.query;
 
@@ -84,7 +85,7 @@ app.post("/strata_ask", async (req, res) => {
 });
 
 // follow up query
-app.post("/strata_ask/follow_up", (req, res) => {
+app.post("/strata_ask/follow_up", middleware, (req, res) => {
     //step 1 - get existing chat from the db,
     //step 2 - froward teh full history to teh llm
     //step 2.5 - TODO: do context engineering here, intial setup messanges suumamry
