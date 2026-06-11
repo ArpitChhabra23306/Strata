@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { createSupabaseClient } from "./client";
 
-
 const client = createSupabaseClient();
 
 export async function middleware(req: Request, res: Response, next: NextFunction) {
@@ -13,6 +12,7 @@ export async function middleware(req: Request, res: Response, next: NextFunction
 
 		const token = String(authHeader).replace(/^Bearer\s+/i, "");
 		const { data, error } = await client.auth.getUser(token as string);
+
 		if (error) {
 			return res.status(401).json({ message: "Invalid token", error: error.message });
 		}
@@ -22,7 +22,6 @@ export async function middleware(req: Request, res: Response, next: NextFunction
 			return res.status(401).json({ message: "Unauthenticated" });
 		}
 
-		// attach userId to request for downstream handlers
 		(req as any).userId = userId;
 		return next();
 	} catch (err: any) {

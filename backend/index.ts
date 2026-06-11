@@ -5,6 +5,7 @@ import OpenAI from "openai";
 import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt";
 import { prisma } from "./db";
 import { middleware } from "./middleware";
+import cors from "cors";
 
 dotenv.config();
 
@@ -13,12 +14,22 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const app = express();
 
 app.use(express.json());
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
 
 
 
 //past convos get
 app.get("/conversations", middleware, async(req, res) =>{
-
+  res.json({
+    userId: (req as any).userId
+  });
 })
 
 app.get("/conversation/:conversationId", middleware, async(req, res) =>{
@@ -92,5 +103,6 @@ app.post("/strata_ask/follow_up", middleware, (req, res) => {
     //step 3 - steam it to the user
 })
 
-app.listen(3000);
+app.listen(3001);
+console.log("Backend running on http://localhost:3001");
 
